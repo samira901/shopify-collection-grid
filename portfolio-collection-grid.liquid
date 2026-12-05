@@ -1,0 +1,61 @@
+{%- liquid
+  assign selected_collections = section.settings.collections
+  assign heading = section.settings.heading | strip
+-%}
+{% if selected_collections != blank or request.design_mode %}
+  <section class="pcg" {% if heading != blank %}aria-labelledby="pcg-title-{{ section.id }}"{% else %}aria-label="Shop by collection"{% endif %}>
+    {% if heading != blank %}
+      <h2 class="pcg__heading" id="pcg-title-{{ section.id }}">{{ heading | escape }}</h2>
+    {% endif %}
+    {% if selected_collections != blank %}
+      <ul class="pcg__grid" role="list">
+        {% for item in selected_collections %}
+          {% assign card_image = item.featured_image %}
+          <li>
+            <a class="pcg__card" href="{{ item.url | escape }}">
+              <div class="pcg__media" aria-hidden="true">
+                {% if card_image != blank %}
+                  {{ card_image
+                    | image_url: width: 960
+                    | image_tag: loading: 'lazy', widths: '240, 360, 480, 640, 800, 960',
+                      sizes: '(min-width: 73.75rem) 353px, (min-width: 60rem) 30vw, (min-width: 30rem) 46vw, 90vw',
+                      alt: ''
+                  }}
+                {% endif %}
+              </div>
+              <span class="pcg__label">{{ item.title | escape }} <span aria-hidden="true">&rarr;</span></span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% elsif request.design_mode %}
+      <p>Choose collections in this section’s settings to show cards.</p>
+    {% endif %}
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .pcg { max-inline-size: 73.75rem; margin-inline: auto; padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 2rem); color: #10233f; }
+  .pcg__heading { margin: 0 0 1rem; font-size: clamp(1.5rem, 1rem + 1.5vw, 2.4rem); line-height: 1.15; }
+  .pcg__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(.75rem, 2vw, 1.5rem); margin: 0; padding: 0; list-style: none; }
+  .pcg__grid > li { min-inline-size: 0; }
+  .pcg__card { display: grid; height: 100%; grid-template-rows: auto 1fr; overflow: hidden; border: 1px solid #cbd8ea; border-radius: .85rem; background: #f6f9ff; color: #10233f; text-decoration: none; }
+  .pcg__card:hover .pcg__label { text-decoration: underline; }
+  .pcg__card:focus-visible { outline: .2rem solid #2454a4; outline-offset: .18rem; }
+  .pcg__media { aspect-ratio: 4 / 3; background: linear-gradient(135deg, #e7effb, #bfd3f2); overflow: hidden; }
+  .pcg__media img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .pcg__label { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .9rem 1rem; font-weight: 650; overflow-wrap: anywhere; }
+  @media (min-width: 30rem) { .pcg__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 60rem) { .pcg__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Portfolio collection grid",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by collection" },
+    { "type": "collection_list", "id": "collections", "label": "Collections", "limit": 6 }
+  ],
+  "presets": [{ "name": "Portfolio collection grid" }]
+}
+{% endschema %}
